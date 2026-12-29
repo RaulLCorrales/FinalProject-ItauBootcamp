@@ -1,0 +1,29 @@
+package dio.budgeting.application;
+
+import dio.budgeting.application.input.PersistTransactionInput;
+import dio.budgeting.application.output.TransactionOutput;
+import dio.budgeting.domain.Category;
+import dio.budgeting.domain.Transaction;
+import dio.budgeting.domain.TransactionRepository;
+import org.springframework.ai.tool.annotation.Tool;
+import org.springframework.stereotype.Service;
+
+@Service
+public class PersistTransactionUseCase {
+    private final TransactionRepository transactionRepository;
+
+    public PersistTransactionUseCase(TransactionRepository transactionRepository) {
+        this.transactionRepository = transactionRepository;
+    }
+
+    @Tool(name = "persist-transaction", description = "Persiste uma nova transacao financeira")
+    public TransactionOutput execute(PersistTransactionInput input) {
+        if (input == null) {
+            throw new IllegalArgumentException("Transação obrigatória");
+        }
+        var transaction = transactionRepository.save(
+            new Transaction(input.description(), input.amount(), input.category()));
+
+        return TransactionOutput.from(transaction);
+    }
+}
