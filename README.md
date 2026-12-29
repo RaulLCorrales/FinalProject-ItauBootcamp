@@ -1,6 +1,6 @@
 # Budgeting
 
-Aplicação de gestão de gastos financeiros com API REST e integração de voz com IA. Permite cadastrar transações, consultar gastos por categoria e enviar solicitações por áudio.
+Aplicação de gestão de gastos financeiros com API REST e integração de voz com IA, desenvolvida ao longo do Bootcamp Itau 2026. Permite cadastrar transações, consultar gastos por categoria e enviar solicitações por áudio.
 
 ## Tecnologias
 
@@ -13,13 +13,11 @@ Aplicação de gestão de gastos financeiros com API REST e integração de voz 
 
 ## Como executar
 
-Instale o JDK 25 e mantenha o Docker com Docker Compose em execução. Abra o PowerShell na pasta raiz do projeto e execute
+Instale o JDK 25 e mantenha o Docker com Docker Compose em execução. Abra o PowerShell na pasta raiz do projeto e execute:
 
-~~~powershell
 cd budgeting
 $env:SPRING_AI_OPENAI_APIKEY = "SUA_CHAVE"
 .\mvnw.cmd spring-boot:run
-~~~
 
 O Spring Boot pode iniciar o MySQL usando compose.yml. A API fica disponível por padrão em http://localhost:8080. A chave da OpenAI é necessária para a configuração da integração com IA.
 
@@ -47,7 +45,7 @@ Com a aplicação em execução, abra o Postman.
 2. Em Body, selecione raw e JSON.
 3. Cole o conteúdo abaixo e clique em Send.
 
-~~~json
+json
 {
   "description": "Compra no mercado",
   "category": "GROCERIES",
@@ -57,7 +55,7 @@ Com a aplicação em execução, abra o Postman.
 
 O resultado esperado é HTTP 201 Created. Em Scripts > Post-response, adicione o teste e envie novamente se desejar criar outra transação.
 
-~~~javascript
+javascript
 pm.test("Transação criada", function () {
     pm.response.to.have.status(201);
     pm.expect(pm.response.json().id).to.be.a("string");
@@ -70,32 +68,32 @@ Crie uma requisição GET para http://localhost:8080/transactions/GROCERIES e cl
 
 As categorias disponíveis são GROCERIES, PHARMA e AUTO.
 
-~~~javascript
+javascript
 pm.test("Consulta retornou uma lista", function () {
     pm.response.to.have.status(200);
     pm.expect(pm.response.json()).to.be.an("array");
 });
-~~~
+
 
 ### 3. Validar entradas inválidas
 
 Crie uma requisição POST para http://localhost:8080/transactions e selecione Body > raw > JSON. Envie
 
-~~~json
+json
 {
   "description": "Teste",
   "category": "AUTO",
   "amount": 0
 }
-~~~
+
 
 O resultado esperado é HTTP 400. Adicione em Scripts > Post-response
 
-~~~javascript
+javascript
 pm.test("Entrada inválida rejeitada", function () {
     pm.response.to.have.status(400);
 });
-~~~
+
 
 Repita com valor negativo, descrição vazia ou categoria nula, usando valores válidos nos demais campos. Consulte GET /transactions/AUTO antes e depois para confirmar que não houve gravação.
 
@@ -105,10 +103,16 @@ Com a integração OpenAI configurada, crie uma requisição POST para http://lo
 
 ## Testes automatizados
 
-Na pasta budgeting, execute
+Na pasta budgeting, execute no Powershell
 
-~~~powershell
+
 .\mvnw.cmd test
-~~~
+
 
 Os sete cenários de PersistTransactionUseCaseTest passaram em execução isolada. Na verificação anterior, a compilação completa dos testes falhou em OpenAiChatModelIT por uma referência a OpenAiApi ausente na versão utilizada do Spring AI.
+
+### 5. Considerações finais
+
+Ao longo do desenvolvimento deste projeto, foi possível explorar diversas funcionalidades do Spring no ecossistema Java. Conceitos como Design Patterns, Domain-Driven Design (DDD) e baixo acoplamento foram abordados, contribuindo para uma melhor organização e manutenção do código.
+
+O projeto representa um desafio para iniciantes, proporcionando uma visão prática de como aplicações modernas integram inteligência artificial às suas funcionalidades. Além disso, permitiu aplicar conhecimentos de validação de dados, persistência e desenvolvimento de APIs REST.
